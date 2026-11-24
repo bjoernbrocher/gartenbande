@@ -32,6 +32,14 @@ const defaultPlazas = [
 ];
 
 const districts = defaultPlazas;
+const OBSERVATION = "Außergewöhnliche Beobachtung";
+const boardKinds = {
+  info: ["info"],
+  help: ["help", "lend", "plants"],
+  events: ["events"],
+  nature: ["moment", "challenge"]
+};
+const observationDate = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" });
 
 const modules = [
   {
@@ -73,17 +81,17 @@ const modules = [
   {
     kind: "info",
     code: "IN",
-    title: "Info & Vermisst",
+    title: "Hinweise & Vermisst",
     short: "Wichtiges schnell teilen.",
     color: "#b92722",
     visibleAtStart: true,
     alert: true,
-    types: ["Vermisst", "Achtung", "Strassensperrung", "Fundtier", "Offenes Gartentor"]
+    types: ["Vermisst", "Achtung", "Strassensperrung", "Weg & Beleuchtung", "Fundtier", "Offenes Gartentor"]
   },
   {
     kind: "events",
     code: "DP",
-    title: "Dorfplatz",
+    title: "Termine",
     short: "Lokale Termine und Treffen.",
     color: "#f3c467",
     visibleAtStart: false,
@@ -99,142 +107,6 @@ const modules = [
     types: ["Monatschallenge"]
   }
 ];
-
-const gardenPlaces = [
-  {
-    kind: "moment",
-    icon: "place-icons/blumenbeet.jpg",
-    place: "Blumenbeet",
-    hint: "Kleine Augenblicke aus Hemmingen",
-    size: "large"
-  },
-  {
-    kind: "plants",
-    icon: "place-icons/tauschbeet.jpg",
-    place: "Tauschbeet",
-    hint: "Ableger, Samen und Pflanzen",
-    size: "large"
-  },
-  {
-    kind: "info",
-    icon: "place-icons/aushang-tor.jpg",
-    place: "Aushang am Tor",
-    hint: "Wichtiges und Vermisstes",
-    size: "large",
-    alert: true
-  },
-  {
-    kind: "help",
-    icon: "place-icons/helferbank.jpg",
-    place: "Helferbank",
-    hint: "Eine kurze Bitte reicht",
-    size: "medium"
-  },
-  {
-    kind: "lend",
-    icon: "place-icons/geraeteschuppen.jpg",
-    place: "Ger\u00e4teschuppen",
-    hint: "Werkzeug suchen oder anbieten",
-    size: "medium"
-  },
-  {
-    kind: "events",
-    icon: "place-icons/pergola.jpg",
-    place: "Pergola",
-    hint: "Termine und kleine Treffen",
-    size: "medium"
-  },
-  {
-    view: "moreView",
-    icon: "place-icons/vogelhaus.jpg",
-    place: "Vogelhaus",
-    hint: "Dorffunk und Ortsteile",
-    size: "medium",
-    locked: true
-  },
-  {
-    view: "albumView",
-    icon: "place-icons/gartenbuch.jpg",
-    place: "Gartenbuch",
-    hint: "Sammelalbum und Abzeichen",
-    size: "medium",
-    locked: true
-  }
-];
-
-const seasons = [
-  { key: "spring", name: "Fruehling", icon: "Fr", months: [2, 3, 4] },
-  { key: "summer", name: "Sommer", icon: "So", months: [5, 6, 7] },
-  { key: "autumn", name: "Herbst", icon: "He", months: [8, 9, 10] },
-  { key: "winter", name: "Winter", icon: "Wi", months: [11, 0, 1] }
-];
-
-const weatherCopy = {
-  sunny: {
-    icon: "☀️",
-    label: "Sonnig",
-    lines: [
-      "Heute lockt die Sonne ins Blumenbeet.",
-      "Perfektes Wetter f\u00fcr eine Runde durch den Garten.",
-      "Die Pflanzen freuen sich heute mit euch.",
-      "Ein Tag f\u00fcr die Pergola.",
-      "Heute blueht nicht nur der Garten."
-    ]
-  },
-  mixed: {
-    icon: "🌤️",
-    label: "Wechselhaft",
-    lines: [
-      "Mal Sonne, mal Wolken - wie ein echter Gartentag.",
-      "Die Natur kann sich heute nicht entscheiden.",
-      "Ein Blick zum Himmel lohnt sich heute \u00f6fter.",
-      "Zwischen Sonne und Wolken w\u00e4chst es trotzdem."
-    ]
-  },
-  rain: {
-    icon: "🌧️",
-    label: "Regen",
-    lines: [
-      "Heute trinkt der Garten zuerst.",
-      "Die Regentonnen freuen sich.",
-      "Bestes Wetter f\u00fcr Wurzeln.",
-      "Der Garten bekommt Wellness.",
-      "Heute haben die Schnecken Vorfahrt."
-    ]
-  },
-  thunder: {
-    icon: "🌩️",
-    label: "Gewitter",
-    lines: [
-      "Heute lieber vom Beet auf die Veranda.",
-      "Die Natur macht heute gro\u00dfe Ger\u00e4usche.",
-      "Schaut lieber durchs Fenster in den Garten.",
-      "Die B\u00e4ume tanzen heute etwas wilder."
-    ]
-  },
-  winter: {
-    icon: "❄️",
-    label: "Winter",
-    lines: [
-      "Der Garten macht heute Pause.",
-      "Unter der Erde wird schon der Fruehling geplant.",
-      "Heute ruhen die Beete.",
-      "Wetter f\u00fcr Tee und Gartenideen."
-    ]
-  },
-  spring: {
-    icon: "🌸",
-    label: "Fruehling",
-    lines: [
-      "Heute riecht es nach Fruehling.",
-      "Die ersten Besucher sind unterwegs.",
-      "Es w\u00e4chst wieder \u00fcberall.",
-      "Der Garten wacht langsam auf."
-    ]
-  }
-};
-
-let currentWeather = null;
 
 const monthlyChallenges = {
   2: ["Erste Bluete", "Zeig die erste Bluete, die dir in Hemmingen auffaellt."],
@@ -332,13 +204,6 @@ const avatarLevels = [
   }
 ];
 
-const seasonalPlants = {
-  spring: ["🌱", "🌷", "🌼", "🐝"],
-  summer: ["🌿", "🌻", "🍅", "🦋"],
-  autumn: ["🍂", "🍎", "🎃", "🌾"],
-  winter: ["❄️", "🌲", "☕", "🌱"]
-};
-
 const defaultProfile = {
   id: createId(),
   name: "",
@@ -360,88 +225,15 @@ const defaultState = {
   customChallenge: null,
   reactions: [],
   comments: [],
-  entries: [
-    {
-      id: "seed-moment",
-      kind: "moment",
-      type: "Tier gesichtet",
-      text: "Igelbesuch am Abend unter der alten Hecke.",
-      district: "Hiddestorf",
-      contact: "",
-      imageData: "",
-      userId: "seed",
-      userName: "Mira",
-      createdAt: "2026-06-14T19:20:00.000Z"
-    },
-    {
-      id: "seed-plant",
-      kind: "plants",
-      type: "Biete",
-      text: "Drei Tomatenpflanzen abzugeben, robust und schon gut angewachsen.",
-      district: "Arnum",
-      contact: "Abholung heute Abend moeglich",
-      imageData: "",
-      userId: "seed",
-      userName: "Jens",
-      createdAt: "2026-06-13T08:10:00.000Z"
-    },
-    {
-      id: "seed-info",
-      kind: "info",
-      type: "Vermisst",
-      text: "Graue Katze seit gestern Abend in der Naehe vom Feldweg vermisst.",
-      district: "Wilkenburg",
-      contact: "Bitte Sichtung melden",
-      imageData: "",
-      userId: "seed",
-      userName: "Nele",
-      createdAt: "2026-06-12T15:15:00.000Z"
-    },
-    {
-      id: "seed-lend",
-      kind: "lend",
-      type: "Suche",
-      text: "Brauche Samstag einen Haecksler fuer zwei Stunden.",
-      district: "Devese",
-      contact: "Ich hole ihn ab",
-      imageData: "",
-      userId: "seed",
-      userName: "Olli",
-      createdAt: "2026-06-15T09:35:00.000Z"
-    },
-    {
-      id: "seed-help",
-      kind: "help",
-      type: "Ich brauche Hilfe",
-      text: "Kann jemand am Wochenende Blumen giessen?",
-      district: "Harkenbleck",
-      contact: "Freitag bis Sonntag",
-      imageData: "",
-      userId: "seed",
-      userName: "Karin",
-      createdAt: "2026-06-15T11:00:00.000Z"
-    }
-  ]
+  entries: []
 };
 
 const els = {
-  avatarInitials: document.querySelector("#avatarInitials"),
-  weatherBadge: document.querySelector("#weatherBadge"),
-  weatherIcon: document.querySelector("#weatherIcon"),
-  weatherLabel: document.querySelector("#weatherLabel"),
-  weatherLine: document.querySelector("#weatherLine"),
-  alertStrip: document.querySelector("#alertStrip"),
-  homeIntro: document.querySelector("#homeIntro"),
-  homeIntroStrip: document.querySelector("#homeIntroStrip"),
-  hideIntro: document.querySelector("#hideIntro"),
-  homeAvatarCard: document.querySelector("#homeAvatarCard"),
   dailyChallengeCard: document.querySelector("#dailyChallengeCard"),
-  momentCard: document.querySelector("#momentCard"),
-  wantedCard: document.querySelector("#wantedCard"),
-  introStrip: document.querySelector("#introStrip"),
   miniFeed: document.querySelector("#miniFeed"),
   districtList: document.querySelector("#districtList"),
-  moduleTiles: document.querySelector("#moduleTiles"),
+  resolutionPanel: document.querySelector("#resolutionPanel"),
+  boardFilters: document.querySelector("#boardFilters"),
   monthlyTitle: document.querySelector("#monthlyTitle"),
   monthlyText: document.querySelector("#monthlyText"),
   pwaStatus: document.querySelector("#pwaStatus"),
@@ -463,14 +255,20 @@ const els = {
   profileForm: document.querySelector("#profileForm"),
   adminDashboard: document.querySelector("#adminDashboard"),
   moderationList: document.querySelector("#moderationList"),
+  openObservationList: document.querySelector("#openObservationList"),
   challengeForm: document.querySelector("#challengeForm"),
   adminUsers: document.querySelector("#adminUsers"),
   plazaForm: document.querySelector("#plazaForm"),
   plazaList: document.querySelector("#plazaList"),
   adminButton: document.querySelector("#adminButton"),
   resetDemo: document.querySelector("#resetDemo"),
-  quickHelp: document.querySelector("#quickHelp"),
-  quickMoment: document.querySelector("#quickMoment"),
+  composeDialog: document.querySelector("#composeDialog"),
+  observationDialog: document.querySelector("#observationDialog"),
+  observationFields: document.querySelector("#observationFields"),
+  entryError: document.querySelector("#entryError"),
+  entrySubmit: document.querySelector("#entrySubmit"),
+  entryTextLabel: document.querySelector("#entryTextLabel"),
+  entryTypeLabel: document.querySelector("#entryTypeLabel"),
   helpDialog: document.querySelector("#helpDialog"),
   helpForm: document.querySelector("#helpForm"),
   helpDistrict: document.querySelector("#helpDistrict"),
@@ -493,6 +291,9 @@ let state;
 let profile;
 let pendingImageData = "";
 let deferredInstallPrompt = null;
+let boardFilter = "all";
+let observationEntryId;
+let sessionsLoaded = false;
 state = loadState();
 profile = loadProfile();
 
@@ -516,7 +317,7 @@ function normalizeState(stored) {
     users: cleanUsers(stored.users),
     reactions: stored.reactions || [],
     comments: stored.comments || [],
-    entries: stored.entries.map((entry) => ({
+    entries: stored.entries.filter((entry) => !isObservation(entry) && entry.userId !== "seed").map((entry) => ({
       approved: entry.kind !== "info",
       ...entry
     }))
@@ -601,7 +402,10 @@ function loadProfile() {
 }
 
 function saveState() {
-  localStorage.setItem(DB_KEY, JSON.stringify(state));
+  localStorage.setItem(DB_KEY, JSON.stringify({
+    ...state,
+    entries: state.entries.filter((entry) => !isObservation(entry))
+  }));
 }
 
 function saveProfile() {
@@ -651,6 +455,7 @@ function initSupabaseClient() {
 async function bootSupabase() {
   initSupabaseClient();
   if (!supabaseClient) {
+    sessionsLoaded = true;
     renderAuthStatus();
     return;
   }
@@ -663,6 +468,7 @@ async function bootSupabase() {
       applySession(session);
     });
   } catch (error) {
+    sessionsLoaded = true;
     console.warn("Supabase auth not ready", error);
     renderAuthStatus("Supabase ist noch nicht erreichbar. Lokaler Modus bleibt aktiv.");
   }
@@ -673,11 +479,18 @@ async function applySession(session) {
   remoteReady = Boolean(supabaseUser);
 
   if (!supabaseUser) {
+    state.entries = state.entries.filter((entry) => !isObservation(entry));
+    profile.isAdmin = false;
+    saveProfile();
+    sessionsLoaded = true;
     renderAuthStatus();
     render();
     return;
   }
 
+  if (profile.id !== supabaseUser.id) {
+    state.entries = state.entries.filter((entry) => !isObservation(entry));
+  }
   profile = {
     ...profile,
     id: supabaseUser.id,
@@ -696,6 +509,7 @@ async function applySession(session) {
   await loadRemoteEntries();
   await loadRemoteEntryActivity();
   await loadRemoteProfiles();
+  sessionsLoaded = true;
   render();
   if (!profile.name || !profile.rulesAccepted) showView("profileView");
 }
@@ -778,13 +592,20 @@ function applyRemoteProfile(row) {
 
 async function loadRemoteEntries() {
   if (!remoteReady) return;
+  const accountId = supabaseUser.id;
   try {
-    const { data, error } = await supabaseClient
-      .from("entries")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const [{ data, error }, published] = await Promise.all([
+      supabaseClient.from("entries").select("*").order("created_at", { ascending: false }),
+      supabaseClient.rpc("dorfplatz_observations")
+    ]);
+    if (supabaseUser?.id !== accountId) return;
     if (error) throw error;
-    state.entries = (data || []).map(entryFromRemote);
+    if (published.error && published.error.code !== "PGRST202") console.warn("Beobachtungen konnten nicht geladen werden", published.error);
+    const byId = new Map((data || []).map((row) => [row.id, entryFromRemote(row)]));
+    for (const row of published.data || []) {
+      if (!byId.has(row.id)) byId.set(row.id, entryFromRemote(row));
+    }
+    state.entries = [...byId.values()];
     saveState();
   } catch (error) {
     reportRemoteIssue(error);
@@ -911,7 +732,8 @@ function entryToRemote(entry) {
     approved: Boolean(entry.approved),
     user_id: supabaseUser.id,
     user_name: profile.nickname || profile.name || "Nachbar",
-    created_at: entry.createdAt
+    created_at: entry.createdAt,
+    ...(isObservation(entry) ? { observed_at: entry.observedAt, area: entry.area } : {})
   };
 }
 
@@ -927,7 +749,11 @@ function entryFromRemote(row) {
     approved: Boolean(row.approved),
     userId: row.user_id,
     userName: row.user_name || "Nachbar",
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    observedAt: row.observed_at,
+    area: row.area,
+    resolution: row.resolution,
+    resolvedAt: row.resolved_at
   };
 }
 
@@ -990,6 +816,12 @@ async function saveRemoteEntry(entry) {
     .insert(entryToRemote(entry))
     .select()
     .single();
+  if (error?.code === "23505" && isObservation(entry)) {
+    const existing = await supabaseClient.from("entries").select("*")
+      .eq("id", entry.id).eq("user_id", entry.userId).single();
+    if (existing.error) throw existing.error;
+    return entryFromRemote(existing.data);
+  }
   if (error) throw error;
   return entryFromRemote(data);
 }
@@ -1041,21 +873,20 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-function initials(name) {
-  return String(name || "GB")
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
-}
-
 function getModule(kind) {
   return modules.find((item) => item.kind === kind) || modules[0];
 }
 
-function visibleModules() {
-  return modules.filter((module) => module.visibleAtStart || state.unlocked);
+function isObservation(entry) {
+  return entry.kind === "info" && entry.type === OBSERVATION;
+}
+
+function isPublished(entry) {
+  return entry.kind !== "info" || Boolean(entry.approved);
+}
+
+function newestFirst(a, b) {
+  return new Date(b.resolvedAt || b.createdAt) - new Date(a.resolvedAt || a.createdAt);
 }
 
 function monthlyChallenge() {
@@ -1098,50 +929,6 @@ function dailyChallengeEntries(challenge = dailyChallenge()) {
   ));
 }
 
-function currentSeason() {
-  const month = new Date().getMonth();
-  return seasons.find((season) => season.months.includes(month)) || seasons[0];
-}
-
-function pickDailyLine(lines) {
-  const dayIndex = Math.floor(Date.now() / 86400000);
-  return lines[dayIndex % lines.length];
-}
-
-function fallbackWeatherType() {
-  const season = currentSeason();
-  if (season.key === "winter") return "winter";
-  if (season.key === "spring") return "spring";
-  return "mixed";
-}
-
-function weatherTypeFromCode(code) {
-  if ([0, 1].includes(code)) return "sunny";
-  if ([2, 3, 45, 48].includes(code)) return "mixed";
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "winter";
-  if (code >= 95) return "thunder";
-  return fallbackWeatherType();
-}
-
-function activeWeatherCopy() {
-  const type = currentWeather?.type || fallbackWeatherType();
-  return weatherCopy[type] || weatherCopy.mixed;
-}
-
-async function bootWeather() {
-  try {
-    const response = await fetch("https://api.open-meteo.com/v1/forecast?latitude=52.3142&longitude=9.723&current=weather_code&timezone=Europe%2FBerlin");
-    if (!response.ok) throw new Error("weather request failed");
-    const data = await response.json();
-    currentWeather = { type: weatherTypeFromCode(Number(data?.current?.weather_code)) };
-  } catch (error) {
-    console.warn("Weather unavailable", error);
-    currentWeather = { type: fallbackWeatherType() };
-  }
-  renderSeason();
-}
-
 function myEntries() {
   return state.entries.filter((entry) => entry.userId === profile.id);
 }
@@ -1154,7 +941,7 @@ function hasSightedNature(entries) {
 }
 
 function avatarStatus() {
-  const entries = myEntries();
+  const entries = myEntries().filter((entry) => !isObservation(entry));
   const actionCount = entries.length;
   const firstEntry = entries.length > 0;
   const firstHelp = entries.some((entry) => entry.kind === "help" || entry.kind === "lend");
@@ -1187,19 +974,21 @@ function isAvatarUnlocked(key, entries, actionCount, daysActive) {
 }
 
 function render() {
+  const openDiscussions = new Set([...document.querySelectorAll("details.entry-discussion[open]")].map((entry) => entry.dataset.entryDiscussion));
   renderAuthStatus();
   renderPlazaControls();
   renderProfile();
-  renderSeason();
   renderHome();
   renderModule();
   renderAlbum();
   renderAdminClean();
   renderPwaStatus();
+  document.querySelectorAll("details.entry-discussion").forEach((entry) => {
+    entry.open = openDiscussions.has(entry.dataset.entryDiscussion);
+  });
 }
 
 function renderProfile() {
-  els.avatarInitials.textContent = initials(profile.nickname || profile.name);
   els.profileForm.name.value = profile.name || "";
   els.profileForm.nickname.value = profile.nickname || "";
   els.profileForm.district.value = profile.district || "Hemmingen-Westerfeld";
@@ -1210,63 +999,16 @@ function renderProfile() {
   if (els.resetDemo) els.resetDemo.classList.toggle("hidden", Boolean(supabaseClient));
 }
 
-function renderSeason() {
-  const season = currentSeason();
-  const weather = activeWeatherCopy();
-  document.body.classList.remove("summer", "autumn", "winter");
-  if (season.key !== "spring") document.body.classList.add(season.key);
-  if (els.weatherIcon) els.weatherIcon.textContent = weather.icon;
-  if (els.weatherLabel) els.weatherLabel.textContent = weather.label;
-  const weatherLine = pickDailyLine(weather.lines);
-  if (els.weatherLine) els.weatherLine.textContent = weatherLine;
-  if (els.weatherBadge) els.weatherBadge.title = weatherLine;
-}
-
 function renderAvatarCard() {
-  if (!els.avatarCard) return;
   const visible = !supabaseClient || Boolean(supabaseUser);
   els.avatarCard.classList.toggle("hidden", !visible);
   if (!visible) return;
-
-  const { level, next, actionCount, plantRow, plantCount } = avatarDisplay();
-  const nextText = next ? `N\u00e4chste Freischaltung: ${next.avatar} ${next.title} (${next.unlock})` : "Alle aktuellen Gartenstufen freigeschaltet.";
-
+  const { level, next, actionCount } = avatarStatus();
   els.avatarCard.innerHTML = `
-    <div class="avatar-top">
-      <span class="avatar-emoji">${level.avatar}</span>
-      <div>
-        <p>Pflanzenstand</p>
-        <h3>${escapeHtml(level.title)}</h3>
-      </div>
-    </div>
-    <div class="plant-row" aria-label="${plantCount} Aktionen">${plantRow}</div>
-    <strong>${actionCount} ${actionCount === 1 ? "Aktion" : "Aktionen"} im Garten</strong>
-    <small>${escapeHtml(nextText)}</small>
-  `;
-}
-
-function avatarDisplay() {
-  const status = avatarStatus();
-  const season = currentSeason();
-  const plants = seasonalPlants[season.key] || seasonalPlants.spring;
-  const plantCount = Math.max(1, Math.min(7, status.actionCount || 1));
-  const plantRow = Array.from({ length: plantCount }, (_, index) => plants[index % plants.length]).join("");
-  return { ...status, plantRow, plantCount };
-}
-
-function renderHomeAvatarCard() {
-  if (!els.homeAvatarCard) return;
-  els.homeAvatarCard.classList.remove("hidden");
-
-  const { level, next, actionCount, plantRow } = avatarDisplay();
-  const nextLabel = next ? `N\u00e4chstes Ziel: ${next.title}` : "Gartenstufen voll";
-  els.homeAvatarCard.innerHTML = `
-    <span class="home-avatar-emoji">${level.avatar}</span>
-    <span class="home-avatar-text">
-      <strong>Pflanzenstand: ${escapeHtml(level.title)}</strong>
-      <small>${plantRow} ${actionCount} ${actionCount === 1 ? "Aktion" : "Aktionen"} · ${escapeHtml(nextLabel)}</small>
-    </span>
-    <span class="home-avatar-link">Details</span>
+    <p class="microcopy">Gartenprofil</p>
+    <h3>${escapeHtml(level.title)}</h3>
+    <p>${actionCount} ${actionCount === 1 ? "Aktion" : "Aktionen"} im Garten</p>
+    ${next ? `<small>Nächste Stufe: ${escapeHtml(next.title)} (${escapeHtml(next.unlock)})</small>` : ""}
   `;
 }
 
@@ -1275,19 +1017,10 @@ function renderDailyChallenge() {
   const challenge = dailyChallenge();
   const entries = dailyChallengeEntries(challenge);
   const joined = entries.some((entry) => entry.userId === profile.id);
-  const leaves = Math.max(1, Math.min(9, entries.length || 1));
-  const tree = Array.from({ length: leaves }, (_, index) => index === 0 ? "🌳" : challenge.tree).join("");
-
   els.dailyChallengeCard.innerHTML = `
-    <div class="daily-challenge-head">
-      <span>${challenge.icon}</span>
-      <div>
-        <p>Tageschallenge · ${dailyChallengeCountdown()}</p>
-        <h3>${escapeHtml(challenge.title)}</h3>
-      </div>
-    </div>
-    <strong>${escapeHtml(challenge.prompt)}</strong>
-    <div class="community-tree" aria-label="${entries.length} Teilnahmen">${tree}</div>
+    <p class="microcopy">Tageschallenge · ${dailyChallengeCountdown()}</p>
+    <h3>${escapeHtml(challenge.title)}</h3>
+    <p>${escapeHtml(challenge.prompt)}</p>
     <div class="daily-challenge-foot">
       <small>${entries.length} ${entries.length === 1 ? "Nachbar macht" : "Nachbarn machen"} mit</small>
       <button class="small-action" data-join-daily-challenge type="button">${joined ? "Schon dabei" : "Mitmachen"}</button>
@@ -1296,57 +1029,12 @@ function renderDailyChallenge() {
 }
 
 function renderHome() {
-  const entries = activePlazaEntries();
-  const infoCount = entries.filter((entry) => entry.kind === "info").length;
-  renderHomeAvatarCard();
   renderDailyChallenge();
-
-  const latestInfo = entries.find((entry) => entry.kind === "info");
-  if (latestInfo) {
-    els.alertStrip.classList.add("has-alert");
-    els.alertStrip.innerHTML = `<p>Nachbarschaftsinfo</p><strong>${escapeHtml(latestInfo.type)}: ${escapeHtml(latestInfo.text)}</strong>`;
-  } else {
-    els.alertStrip.classList.remove("has-alert");
-    els.alertStrip.innerHTML = `<p>Nachbarschaftsinfo</p><strong>Keine aktuelle Warnung oder Vermisstmeldung.</strong>`;
-  }
-
-  els.moduleTiles.innerHTML = gardenPlaces.map((place) => {
-    const module = place.kind ? getModule(place.kind) : null;
-    const locked = Boolean(place.locked || (module && !module.visibleAtStart && !state.unlocked));
-    const style = `--place-color:${module?.color || "#f3c467"}`;
-    const actionAttr = place.kind ? `data-kind="${place.kind}"` : `data-view="${place.view}"`;
-    const countText = place.kind === "info" && infoCount ? ` · ${infoCount}` : "";
-    return `
-      <button class="garden-place ${place.size || "medium"} ${locked ? "locked" : ""} ${place.alert ? "urgent" : ""}" style="${style}" ${actionAttr} data-locked="${locked}" type="button">
-        <img src="${escapeHtml(place.icon)}" alt="">
-        <strong>${escapeHtml(place.place)}</strong>
-        <small>${escapeHtml(place.hint)}${countText}</small>
-      </button>
-    `;
-  }).join("");
-
   const [title, text] = monthlyChallenge();
   els.monthlyTitle.textContent = title;
   els.monthlyText.textContent = text;
-  renderMomentCard();
-  renderWanted();
   renderMiniFeed();
   renderDistricts();
-  renderIntro();
-}
-
-function renderMomentCard() {
-  if (!els.momentCard) return;
-  const moment = activePlazaEntries().find((entry) => entry.kind === "moment");
-  els.momentCard.innerHTML = moment ? `
-    <p>Moment des Tages</p>
-    <h2>${escapeHtml(moment.text)}</h2>
-    <span>${escapeHtml(moment.district)} · von ${escapeHtml(moment.userName)}</span>
-  ` : `
-    <p>Moment des Tages</p>
-    <h2>Noch kein Moment geteilt.</h2>
-    <span>Vielleicht ist deiner der erste.</span>
-  `;
 }
 
 function entriesSince(hours) {
@@ -1356,67 +1044,40 @@ function entriesSince(hours) {
 
 function activePlazaEntries() {
   const plaza = activePlaza();
-  return state.entries.filter((entry) => (entry.district || "Hemmingen-Westerfeld") === plaza);
+  return state.entries.filter((entry) => (entry.district || defaultState.activePlaza) === plaza && isPublished(entry));
 }
 
 function wantedEntries() {
   return activePlazaEntries().filter((entry) => (
-    (entry.kind === "plants" || entry.kind === "lend" || entry.kind === "help") &&
+    boardKinds.help.includes(entry.kind) &&
     /suche|brauche|hilfe|sitter|wer kann|benoetige|benötige/i.test(`${entry.type} ${entry.text}`)
   ));
 }
 
-function renderWanted() {
-  if (!els.wantedCard) return;
-  const wanted = wantedEntries().slice(0, 3);
-  els.wantedCard.innerHTML = `
-    <p>Aktuell gesucht</p>
-    <h2>${wanted.length ? "Wer hat was?" : "Im Moment sind alle versorgt."}</h2>
-    <div class="wanted-list">
-      ${wanted.length ? wanted.map((entry) => `
-        <div class="wanted-item">
-          <strong>${escapeHtml(entry.text)}</strong>
-          <span>${escapeHtml(entry.district)} · ${escapeHtml(getModule(entry.kind).title)}</span>
-        </div>
-      `).join("") : "<div class=\"wanted-item\"><strong>Heute sucht niemand etwas.</strong><span>Das ist selten.</span></div>"}
-    </div>
-  `;
-}
-
-function renderIntro() {
-  const introHtml = `
-    <article class="intro-card"><strong>1</strong><h3>Nur das Brett</h3><p>Wichtiges, Suchen und Momente zuerst.</p></article>
-    <article class="intro-card"><strong>2</strong><h3>Werkzeuge spaeter</h3><p>Leihen & Helfen wird nach dem ersten Eintrag sichtbar.</p></article>
-    <article class="intro-card"><strong>3</strong><h3>Kein Social Stress</h3><p>Keine Kommentare, keine Punkte, keine Gruppen.</p></article>
-  `;
-  if (els.introStrip) els.introStrip.innerHTML = introHtml;
-  if (els.homeIntroStrip) els.homeIntroStrip.innerHTML = introHtml;
-  if (els.homeIntro) els.homeIntro.classList.add("hidden");
-}
-
 function renderMiniFeed() {
-  els.miniFeed.innerHTML = activePlazaEntries()
-    .slice()
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 5)
-    .map((entry) => `
-      <div class="feed-item">
-        <strong>${escapeHtml(entry.text)}</strong>
-        <span>${escapeHtml(entry.district)} · ${escapeHtml(getModule(entry.kind).title)} · ${escapeHtml(entry.userName)}</span>
-      </div>
-    `).join("");
+  const entries = activePlazaEntries().sort(newestFirst);
+  const filtered = boardFilter === "all" ? entries : entries.filter((entry) => boardKinds[boardFilter].includes(entry.kind));
+  const emptyMessage = isLoginRequired()
+    ? '<div class="empty-state"><p>Melde dich an, um Beiträge aus dem Ortsteil zu lesen.</p><button class="small-action" data-sign-in type="button">Per E-Mail anmelden</button></div>'
+    : '<p class="empty-state">Hier gibt es noch keine Beiträge in dieser Ansicht.</p>';
+  els.miniFeed.innerHTML = filtered.length ? (boardFilter === "all" ? filtered.slice(0, 8) : filtered).map(renderEntry).join("") : emptyMessage;
+
+  const resolved = entries.find((entry) => isObservation(entry) && entry.resolvedAt && entry.resolution);
+  els.resolutionPanel.classList.toggle("hidden", !resolved);
+  els.resolutionPanel.innerHTML = resolved ? `
+    <p class="microcopy">Was daraus wurde</p><h2>Geklärt</h2>
+    <p>${escapeHtml(resolved.resolution)}</p>
+    <button class="small-action" data-open-module="info" type="button">Hinweise ansehen</button>
+  ` : "";
 }
 
 function renderDistricts() {
   els.districtList.innerHTML = plazaNames().map((district) => {
-    const entries = state.entries.filter((entry) => entry.district === district);
-    const moments = entries.filter((entry) => entry.kind === "moment").length;
-    const searches = entries.filter((entry) => wantedEntries().some((wanted) => wanted.id === entry.id)).length;
-    const warnings = entries.filter((entry) => entry.kind === "info").length;
+    const count = state.entries.filter((entry) => entry.district === district && isPublished(entry)).length;
     return `
       <button class="district-item" data-visit-plaza="${escapeHtml(district)}" type="button">
         <strong>${escapeHtml(district)}</strong>
-        <span>${state.members?.[district] || 0} Mitglieder · ${moments} Momente · ${searches} Suchen · ${warnings} Warnungen</span>
+        <span>${count} ${count === 1 ? "Beitrag" : "Beiträge"}</span>
       </button>
     `;
   }).join("");
@@ -1426,11 +1087,12 @@ function renderModule() {
   const module = getModule(state.activeKind);
   const entries = activePlazaEntries()
     .filter((entry) => entry.kind === module.kind)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    .sort(newestFirst);
 
-  els.moduleEyebrow.textContent = module.alert ? "Wichtig" : "Bereich";
+  els.moduleEyebrow.textContent = module.alert ? "Dorfplatz" : "Bereich";
   els.moduleTitle.textContent = module.title;
   els.moduleCreate.textContent = createLabel(module.kind);
+  document.querySelector("#moduleQuickHelp").classList.toggle("hidden", module.kind !== "help");
   els.entryList.innerHTML = entries.length
     ? entries.map(renderEntry).join("")
     : document.querySelector("#emptyTemplate").innerHTML;
@@ -1449,10 +1111,10 @@ function createLabel(kind) {
 }
 
 const reactionOptions = [
-  { key: "schoen", label: "Schön", icon: "♥" },
-  { key: "danke", label: "Danke", icon: "🌱" },
-  { key: "gesehen", label: "Gesehen", icon: "👀" },
-  { key: "helfe", label: "Ich helfe", icon: "🤝" }
+  { key: "schoen", label: "Schön" },
+  { key: "danke", label: "Danke" },
+  { key: "gesehen", label: "Gesehen" },
+  { key: "helfe", label: "Ich helfe" }
 ];
 
 function reactionsForEntry(entryId) {
@@ -1480,7 +1142,7 @@ function renderEntryActivity(entry) {
       ${reactionOptions.map((option) => {
         const count = reactions.filter((reaction) => reaction.reaction === option.key).length;
         const active = reactions.some((reaction) => reaction.reaction === option.key && reaction.userId === profile.id);
-        return `<button class="reaction-chip ${active ? "active" : ""}" data-react-entry="${entry.id}" data-reaction="${option.key}" type="button">${option.icon} ${option.label}${count ? ` ${count}` : ""}</button>`;
+        return `<button class="reaction-chip ${active ? "active" : ""}" data-react-entry="${entry.id}" data-reaction="${option.key}" type="button">${option.label}${count ? ` ${count}` : ""}</button>`;
       }).join("")}
     </div>
     <div class="entry-comments">
@@ -1501,74 +1163,66 @@ function renderEntryActivity(entry) {
 function renderEntry(entry) {
   const module = getModule(entry.kind);
   const mine = entry.userId === profile.id;
+  if (isObservation(entry)) return renderObservation(entry, mine);
   return `
     <article class="entry-item">
-      <div class="entry-photo">${entry.imageData ? `<img src="${entry.imageData}" alt="${escapeHtml(entry.text)}">` : `<span>${module.code}</span>`}</div>
+      ${entry.imageData ? `<div class="entry-photo"><img src="${escapeHtml(entry.imageData)}" alt="${escapeHtml(entry.text)}" loading="lazy"></div>` : ""}
       <div class="entry-body">
         <div class="entry-meta">
-          <span class="pill">${escapeHtml(entry.type)}</span>
-          <span class="pill">${escapeHtml(entry.district)}</span>
-          <span class="pill">${new Date(entry.createdAt).toLocaleDateString("de-DE")}</span>
+          <span class="pill">${escapeHtml(entry.type || module.title)}</span>
+          <time>${observationDate.format(new Date(entry.createdAt))}</time>
+          ${!isPublished(entry) ? '<span class="report-status">In Prüfung</span>' : ""}
         </div>
-        <p>${escapeHtml(entry.text)}</p>
+        <p class="entry-text">${escapeHtml(entry.text)}</p>
         ${entry.contact ? `<small>${escapeHtml(entry.contact)}</small>` : ""}
-        <small>von ${escapeHtml(entry.userName)}</small>
-        ${renderEntryActivity(entry)}
-        ${mine && entry.kind === "moment" && !swapEntryExistsForMoment(entry) ? `<button class="small-action" data-move-to-swap="${entry.id}" type="button">Ins Tauschbeet</button>` : ""}
-        ${mine ? `<button class="danger-action" data-delete-entry="${entry.id}" type="button">Loeschen</button>` : ""}
+        <small>${escapeHtml(entry.userName)} · ${escapeHtml(entry.district)}</small>
+        ${isPublished(entry) ? `<details class="entry-discussion" data-entry-discussion="${escapeHtml(entry.id)}"><summary>${commentsForEntry(entry.id).length ? `Antworten (${commentsForEntry(entry.id).length})` : "Antworten"}</summary>${renderEntryActivity(entry)}</details>` : ""}
+        ${mine && entry.kind === "moment" && !swapEntryExistsForMoment(entry) ? `<button class="small-action" data-move-to-swap="${escapeHtml(entry.id)}" type="button">Ins Tauschbeet</button>` : ""}
+        ${mine ? `<button class="danger-action" data-delete-entry="${escapeHtml(entry.id)}" type="button">Löschen</button>` : ""}
+      </div>
+    </article>
+  `;
+}
+
+function renderObservation(entry, mine) {
+  return `
+    <article class="entry-item observation-item">
+      <div class="entry-body">
+        <div class="entry-meta">
+          <span class="pill">Beobachtung</span>
+          <span class="report-status">${entry.resolvedAt ? "Geklärt" : entry.approved ? "Offen" : "In Prüfung"}</span>
+        </div>
+        <p class="entry-text">${escapeHtml(entry.text)}</p>
+        <small>${escapeHtml(entry.district)} · ${escapeHtml(entry.area)} · ${observationDate.format(new Date(entry.observedAt))}</small>
+        ${entry.resolution ? `<p class="entry-resolution"><strong>Rückmeldung</strong> ${escapeHtml(entry.resolution)}</p>` : ""}
+        ${mine ? `<button class="danger-action" data-delete-entry="${escapeHtml(entry.id)}" type="button">Löschen</button>` : ""}
       </div>
     </article>
   `;
 }
 
 function renderAlbum() {
-  const mine = state.entries.filter((entry) => entry.userId === profile.id);
-  const badges = calculateBadges(mine);
-  els.albumHero.innerHTML = `<strong>${badges.length} Jahresabzeichen</strong><p>${mine.length} eigene Eintraege im lokalen Sammelalbum. Keine Punkte, kein Ranking.</p>`;
-  els.badgeRow.innerHTML = badges.map((badge) => `<span class="badge"><span>${badge.code}</span>${badge.name}</span>`).join("");
+  const mine = myEntries().sort(newestFirst);
+  const badges = calculateBadges(mine.filter((entry) => !isObservation(entry)));
+  els.albumHero.innerHTML = `<strong>${mine.length} eigene Beiträge</strong><p>Hier siehst du auch Beobachtungen, die geprüft werden.</p>`;
+  els.badgeRow.innerHTML = badges.map((badge) => `<span class="badge">${escapeHtml(badge.name)}</span>`).join("");
   els.myEntries.innerHTML = mine.length ? mine.map(renderEntry).join("") : document.querySelector("#emptyTemplate").innerHTML;
 }
 
-function renderAdmin() {
-  const infoOpen = state.entries.filter((entry) => entry.kind === "info" && !entry.approved);
-  const users = cleanUsers(state.users);
-  els.adminDashboard.innerHTML = `
-    <div class="admin-stat"><strong>${users.length}</strong><span>Mitglieder</span></div>
-    <div class="admin-stat"><strong>${entriesSince(24).length}</strong><span>neue Beitraege</span></div>
-    <div class="admin-stat"><strong>${infoOpen.length}</strong><span>Freigaben</span></div>
-    <div class="admin-stat"><strong>${wantedEntries().length}</strong><span>offene Suchen</span></div>
-  `;
-  els.moderationList.innerHTML = infoOpen.length ? infoOpen.map((entry) => `
-    <article class="entry-item">
-      <div class="entry-body">
-        <div class="entry-meta"><span class="pill">${escapeHtml(entry.type)}</span><span class="pill">${escapeHtml(entry.district)}</span></div>
-        <p>${escapeHtml(entry.text)}</p>
-        <button class="small-action" data-approve-entry="${entry.id}" type="button">Freigeben</button>
-      </div>
-    </article>
-  `).join("") : document.querySelector("#emptyTemplate").innerHTML;
-  els.adminUsers.innerHTML = (state.users || []).map((user, index) => `
-    <div class="admin-user">
-      <strong>${escapeHtml(user.name)}</strong>
-      <span>${escapeHtml(user.district)} · ${escapeHtml(user.status)}</span>
-      <button class="small-action" data-toggle-user="${index}" type="button">${user.status === "aktiv" ? "Sperren" : "Aktivieren"}</button>
-    </div>
-  `).join("");
-  if (state.customChallenge?.title) {
-    els.challengeForm.title.value = state.customChallenge.title;
-    els.challengeForm.startDate.value = state.customChallenge.startDate || "";
-    els.challengeForm.endDate.value = state.customChallenge.endDate || "";
-    els.challengeForm.image.value = state.customChallenge.image || "";
-  }
-}
-
 function renderAdminClean() {
+  if (!profile.isAdmin) {
+    els.moderationList.replaceChildren();
+    els.openObservationList.replaceChildren();
+    els.adminUsers.replaceChildren();
+    els.adminDashboard.replaceChildren();
+    return;
+  }
   const infoOpen = state.entries.filter((entry) => entry.kind === "info" && !entry.approved);
   const users = cleanUsers(state.users);
 
   els.adminDashboard.innerHTML = `
     <div class="admin-stat"><strong>${users.length}</strong><span>Mitglieder</span></div>
-    <div class="admin-stat"><strong>${entriesSince(24).length}</strong><span>neue Beitraege</span></div>
+    <div class="admin-stat"><strong>${entriesSince(24).length}</strong><span>neue Beiträge</span></div>
     <div class="admin-stat"><strong>${infoOpen.length}</strong><span>Freigaben</span></div>
     <div class="admin-stat"><strong>${wantedEntries().length}</strong><span>offene Suchen</span></div>
   `;
@@ -1576,24 +1230,31 @@ function renderAdminClean() {
   els.moderationList.innerHTML = infoOpen.length ? infoOpen.map((entry) => `
     <article class="entry-item">
       <div class="entry-body">
-        <div class="entry-meta"><span class="pill">${escapeHtml(entry.type)}</span><span class="pill">${escapeHtml(entry.district)}</span></div>
-        <p>${escapeHtml(entry.text)}</p>
-        <button class="small-action" data-approve-entry="${entry.id}" type="button">Freigeben</button>
+        <div class="entry-meta"><span class="pill">${escapeHtml(entry.type)}</span><span>${escapeHtml(entry.district)}</span></div>
+        ${isObservation(entry) ? `
+          <form class="moderation-form" data-moderate-observation="${escapeHtml(entry.id)}">
+            <small>${observationDate.format(new Date(entry.observedAt))}</small>
+            <label>Text zur Veröffentlichung<textarea name="text" maxlength="450" required>${escapeHtml(entry.text)}</textarea></label>
+            <label>Grober Ort<input name="area" maxlength="80" value="${escapeHtml(entry.area)}" required></label>
+            <button class="small-action" type="submit">Freigeben</button>
+          </form>
+          <button class="danger-action" data-delete-entry="${escapeHtml(entry.id)}" type="button">Meldung löschen</button>
+        ` : `<p>${escapeHtml(entry.text)}</p><button class="small-action" data-approve-entry="${escapeHtml(entry.id)}" type="button">Freigeben</button>`}
       </div>
     </article>
-  `).join("") : document.querySelector("#emptyTemplate").innerHTML;
+  `).join("") : '<p class="empty-state">Es wartet keine Meldung auf Freigabe.</p>';
 
+  const open = state.entries.filter((entry) => isObservation(entry) && entry.approved && !entry.resolvedAt).sort(newestFirst);
+  els.openObservationList.innerHTML = open.length ? open.map((entry) => `
+    <form class="entry-item entry-body moderation-form" data-resolve-observation="${escapeHtml(entry.id)}">
+      <p>${escapeHtml(entry.text)}</p>
+      <small>${escapeHtml(entry.district)} · ${escapeHtml(entry.area)}</small>
+      <label>Was wurde geklärt?<textarea name="resolution" maxlength="450" required></textarea></label>
+      <button class="small-action" type="submit">Als geklärt veröffentlichen</button>
+    </form>
+  `).join("") : '<p class="empty-state">Es gibt keine offenen Beobachtungen.</p>';
   els.adminUsers.innerHTML = users.length ? users.map(renderAdminUser).join("") : document.querySelector("#emptyTemplate").innerHTML;
   renderPlazaAdmin();
-  /*
-  els.adminUsers.innerHTML = users.length ? users.map((user) => `
-    <div class="admin-user">
-      <strong>${escapeHtml(user.name)}</strong>
-      <span>${escapeHtml(user.district)} · ${escapeHtml(user.status)}${user.isAdmin ? " · Admin" : ""}</span>
-      <button class="small-action" data-toggle-user="${escapeHtml(user.id)}" type="button">${user.status === "aktiv" ? "Sperren" : "Aktivieren"}</button>
-    </div>
-  `).join("") : document.querySelector("#emptyTemplate").innerHTML;
-  */
 
   if (state.customChallenge?.title) {
     els.challengeForm.title.value = state.customChallenge.title;
@@ -1657,11 +1318,17 @@ function showView(viewId) {
   }
   document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === viewId));
   document.querySelectorAll(".nav-item").forEach((item) => {
-    const active = item.dataset.view === viewId || (viewId === "moduleView" && item.dataset.kind === state.activeKind);
+    const active = item.dataset.view === viewId ||
+      (item.dataset.view === "gardenView" && (viewId === "albumView" || (viewId === "moduleView" && ["moment", "plants", "challenge"].includes(state.activeKind)))) ||
+      (item.dataset.view === "homeView" && viewId === "moduleView" && !["moment", "plants", "challenge"].includes(state.activeKind));
     item.classList.toggle("active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
   });
-  els.quickMoment.classList.toggle("hidden", ["homeView", "profileView"].includes(viewId));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const heading = document.querySelector(`#${viewId} h1, #${viewId} h2`);
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 function openModule(kind) {
@@ -1672,32 +1339,51 @@ function openModule(kind) {
 }
 
 function openEntryDialog(kind) {
-  if (requireLogin()) return;
+  if (requireLogin()) return false;
+  const observation = kind === "observation";
+  if (observation && !remoteReady) {
+    showToast("Beobachtungen können nur online eingereicht werden.");
+    return false;
+  }
   if (!profile.rulesAccepted) {
-    showToast("Bitte zuerst deinen Garten einrichten.");
+    showToast("Bitte zuerst dein Profil einrichten.");
     showView("profileView");
-    return;
+    return false;
   }
   const module = getModule(kind);
   pendingImageData = "";
+  if (observation) observationEntryId = createId();
   els.entryForm.reset();
+  els.entryError.classList.add("hidden");
   els.entryKind.value = kind;
-  els.dialogEyebrow.textContent = module.alert ? "Wichtige Info" : "Neuer Eintrag";
-  els.dialogTitle.textContent = module.title;
+  els.dialogEyebrow.textContent = observation ? "Hinweis für den Ortsteil" : "Neuer Eintrag";
+  els.dialogTitle.textContent = observation ? OBSERVATION : module.title;
   els.entryType.innerHTML = module.types.map((type) => `<option>${escapeHtml(type)}</option>`).join("");
-  renderPlazaControls();
-  els.entryDistrict.value = activePlaza();
-  els.contactLabel.classList.toggle("hidden", kind === "moment" || kind === "challenge");
-  els.swapCheckboxLabel?.classList.toggle("hidden", kind !== "moment");
+  els.entryDistrict.innerHTML = plazaOptions();
+  els.contactLabel.classList.toggle("hidden", observation || ["moment", "challenge"].includes(kind));
+  els.entryTypeLabel.classList.toggle("hidden", observation);
+  els.swapCheckboxLabel.classList.toggle("hidden", kind !== "moment");
+  els.photoDrop.classList.toggle("hidden", observation);
   els.photoDrop.classList.remove("has-image");
+  els.photoInput.disabled = observation;
   els.photoPreview.removeAttribute("src");
-  els.photoDropText.textContent = kind === "moment" || kind === "challenge" ? "Foto aufnehmen oder auswaehlen" : "Foto optional";
-  if (typeof els.entryDialog.showModal === "function") els.entryDialog.showModal();
+  els.photoDropText.textContent = ["moment", "challenge"].includes(kind) ? "Foto aufnehmen oder auswählen" : "Foto optional";
+  els.observationFields.classList.toggle("hidden", !observation);
+  for (const field of [els.entryForm.observedAt, els.entryForm.area]) {
+    field.disabled = !observation;
+    field.required = observation;
+  }
+  els.entryForm.text.maxLength = observation ? 450 : 180;
+  els.entryForm.text.placeholder = observation ? "Zum Beispiel: Am Gerätehaus stand das Tor offen." : "Was möchtest du teilen?";
+  els.entryTextLabel.textContent = observation ? "Was hast du selbst beobachtet?" : "Ein Satz";
+  els.entrySubmit.textContent = observation || kind === "info" ? "Zur Prüfung einreichen" : "Auf den Dorfplatz setzen";
+  els.entryDialog.showModal();
+  return true;
 }
 
 function openDailyChallengeDialog() {
   const challenge = dailyChallenge();
-  openEntryDialog("challenge");
+  if (!openEntryDialog("challenge")) return;
   els.entryType.innerHTML = `<option>${escapeHtml(challenge.title)}</option>`;
   els.dialogEyebrow.textContent = "Tageschallenge";
   els.dialogTitle.textContent = challenge.title;
@@ -1753,7 +1439,7 @@ function showToast(message) {
   const toast = document.createElement("div");
   toast.className = "toast";
   toast.textContent = message;
-  document.body.append(toast);
+  (document.querySelector("dialog[open]") || document.body).append(toast);
   setTimeout(() => toast.remove(), 2600);
 }
 
@@ -1768,23 +1454,19 @@ document.querySelectorAll("[data-view-target]").forEach((button) => {
   button.addEventListener("click", () => showView(button.dataset.viewTarget));
 });
 
-els.homeAvatarCard?.addEventListener("click", () => showView("profileView"));
-
-els.plazaSelect?.addEventListener("change", (event) => {
+els.plazaSelect.addEventListener("change", (event) => {
   setActivePlaza(event.target.value);
   render();
-  showToast(`Du besuchst jetzt ${event.target.value}.`);
 });
 
-els.moduleTiles.addEventListener("click", (event) => {
-  const tile = event.target.closest(".garden-place");
-  if (!tile) return;
-  if (tile.dataset.locked === "true") {
-    showToast("Dieser Gartenort ist noch nicht entdeckt.");
-    return;
-  }
-  if (tile.dataset.kind) openModule(tile.dataset.kind);
-  if (tile.dataset.view) showView(tile.dataset.view);
+els.boardFilters.addEventListener("click", (event) => {
+  const filter = event.target.closest("[data-board-filter]");
+  if (!filter) return;
+  boardFilter = filter.dataset.boardFilter;
+  els.boardFilters.querySelectorAll("button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button === filter));
+  });
+  renderMiniFeed();
 });
 
 els.districtList?.addEventListener("click", (event) => {
@@ -1896,7 +1578,30 @@ document.body.addEventListener("click", async (event) => {
     }
     return;
   }
-  if (create) openEntryDialog(create.dataset.createKind);
+  const openModuleButton = event.target.closest("[data-open-module]");
+  if (openModuleButton) openModule(openModuleButton.dataset.openModule);
+  if (event.target.closest("[data-open-compose]")) els.composeDialog.showModal();
+  if (event.target.closest("[data-sign-in]")) showView("profileView");
+  if (create) {
+    if (els.composeDialog.open) els.composeDialog.close();
+    if (create.dataset.createKind === "observation") els.observationDialog.showModal();
+    else openEntryDialog(create.dataset.createKind);
+  }
+  if (event.target.closest("[data-observation-continue]")) {
+    if (!sessionsLoaded) {
+      showToast("Die Anmeldung wird geprüft. Versuch es gleich noch einmal.");
+      return;
+    }
+    els.observationDialog.close();
+    openEntryDialog("observation");
+  }
+  if (event.target.closest("[data-open-help]")) {
+    if (els.composeDialog.open) els.composeDialog.close();
+    if (requireLogin()) return;
+    els.helpForm.reset();
+    els.helpDistrict.innerHTML = plazaOptions();
+    els.helpDialog.showModal();
+  }
   if (remove) {
     try {
       await deleteRemoteEntry(remove.dataset.deleteEntry);
@@ -1908,7 +1613,7 @@ document.body.addEventListener("click", async (event) => {
       reportRemoteIssue(error);
     }
   }
-  if (approve) {
+  if (approve && profile.isAdmin) {
     try {
       await updateRemoteEntry(approve.dataset.approveEntry, { approved: true });
       const entry = state.entries.find((item) => item.id === approve.dataset.approveEntry);
@@ -1943,6 +1648,45 @@ document.body.addEventListener("click", async (event) => {
 });
 
 document.body.addEventListener("submit", async (event) => {
+  const moderationForm = event.target.closest("[data-moderate-observation], [data-resolve-observation]");
+  if (moderationForm) {
+    event.preventDefault();
+    if (!profile.isAdmin || !remoteReady) return;
+    const entry = state.entries.find((item) => item.id === (moderationForm.dataset.moderateObservation || moderationForm.dataset.resolveObservation));
+    if (!entry || !isObservation(entry)) return;
+    const values = new FormData(moderationForm);
+    const publishing = moderationForm.hasAttribute("data-moderate-observation");
+    const text = String(values.get("text") || "").trim();
+    const area = String(values.get("area") || "").trim();
+    const resolution = String(values.get("resolution") || "").trim();
+    if (publishing ? (!text || !area || entry.approved) : (!resolution || !entry.approved || entry.resolvedAt)) {
+      showToast("Bitte prüfe die Angaben und den Status.");
+      return;
+    }
+    const update = publishing ? { text, area, approved: true } : { resolution, resolved_at: new Date().toISOString() };
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    try {
+      const { data, error } = await supabaseClient.from("entries").update(update).eq("id", entry.id)
+        .eq("approved", !publishing).is("resolved_at", null).select().maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        await loadRemoteEntries();
+        showToast("Die Meldung wurde inzwischen bearbeitet.");
+      } else {
+        const index = state.entries.findIndex((item) => item.id === entry.id);
+        if (index >= 0) state.entries[index] = entryFromRemote(data);
+        showToast(publishing ? "Beobachtung freigegeben." : "Rückmeldung veröffentlicht.");
+      }
+      render();
+    } catch (error) {
+      console.warn("Beobachtung konnte nicht bearbeitet werden", error);
+      showToast("Die Änderung konnte nicht gespeichert werden.");
+    } finally {
+      if (button) button.disabled = false;
+    }
+    return;
+  }
   const commentForm = event.target.closest("[data-comment-entry]");
   if (!commentForm) return;
   event.preventDefault();
@@ -1976,20 +1720,6 @@ document.body.addEventListener("submit", async (event) => {
 });
 
 els.moduleCreate.addEventListener("click", () => openEntryDialog(state.activeKind));
-els.quickMoment.addEventListener("click", () => openEntryDialog("moment"));
-els.hideIntro.addEventListener("click", () => {
-  state.introHidden = true;
-  saveState();
-  render();
-});
-els.quickHelp.addEventListener("click", () => {
-  if (requireLogin()) return;
-  els.helpForm.reset();
-  renderPlazaControls();
-  els.helpDistrict.value = activePlaza();
-  if (typeof els.helpDialog.showModal === "function") els.helpDialog.showModal();
-});
-
 els.photoInput.addEventListener("change", async () => {
   const file = els.photoInput.files?.[0];
   if (!file) return;
@@ -2009,19 +1739,51 @@ els.entryForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const formData = new FormData(els.entryForm);
   const kind = String(formData.get("kind") || "moment");
+  const observation = kind === "observation";
+  const text = String(formData.get("text") || "").trim();
+  const area = String(formData.get("area") || "").trim();
+  const observedAt = new Date(String(formData.get("observedAt") || ""));
+  if (observation && (!text || !area || !Number.isFinite(observedAt.getTime()) || observedAt.getTime() > Date.now() || !remoteReady)) {
+    els.entryError.textContent = "Bitte gib einen groben Ort, deine Beobachtung und einen vergangenen Zeitpunkt an. Zum Einreichen musst du online sein.";
+    els.entryError.classList.remove("hidden");
+    return;
+  }
+  if (els.entrySubmit.disabled) return;
   const entry = {
-    id: createId(),
-    kind,
-    type: String(formData.get("type") || ""),
-    text: String(formData.get("text") || "").trim(),
+    id: observation ? observationEntryId : createId(),
+    kind: observation ? "info" : kind,
+    type: observation ? OBSERVATION : String(formData.get("type") || ""),
+    text,
     district: String(formData.get("district") || profile.district),
-    contact: String(formData.get("contact") || "").trim(),
-    imageData: pendingImageData,
-    approved: kind !== "info",
+    contact: observation ? "" : String(formData.get("contact") || "").trim(),
+    imageData: observation ? "" : pendingImageData,
+    approved: !observation && kind !== "info",
     userId: profile.id,
     userName: profile.nickname || profile.name,
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    ...(observation ? { area, observedAt: observedAt.toISOString() } : {})
   };
+  if (observation) {
+    els.entrySubmit.disabled = true;
+    els.entryError.classList.add("hidden");
+    const submitterId = profile.id;
+    try {
+      const saved = await saveRemoteEntry(entry);
+      if (profile.id !== submitterId || !remoteReady) return;
+      state.entries = [saved, ...state.entries.filter((item) => item.id !== saved.id)];
+      els.entryDialog.close();
+      render();
+      showView("albumView");
+      showToast("Eingereicht. Deine Beobachtung ist in Prüfung.");
+    } catch (error) {
+      console.warn("Beobachtung konnte nicht eingereicht werden", error);
+      els.entryError.textContent = "Die Beobachtung konnte nicht gesendet werden. Bitte versuch es erneut.";
+      els.entryError.classList.remove("hidden");
+    } finally {
+      els.entrySubmit.disabled = false;
+    }
+    return;
+  }
   const alsoSwap = kind === "moment" && formData.get("alsoSwap") === "on";
 
   try {
@@ -2037,7 +1799,8 @@ els.entryForm.addEventListener("submit", async (event) => {
     els.entryDialog.close();
     render();
     openModule(alsoSwap ? "plants" : kind);
-    showToast(alsoSwap ? "Moment und Tauschbeet angelegt." : "Auf den Dorfplatz gesetzt.");
+    if (kind === "info") showView("albumView");
+    showToast(alsoSwap ? "Moment und Tauschbeet angelegt." : kind === "info" ? "Eingereicht. Dein Hinweis ist in Prüfung." : "Auf den Dorfplatz gesetzt.");
   } catch (error) {
     reportRemoteIssue(error);
     state.entries.unshift(entry);
@@ -2140,6 +1903,7 @@ els.signOutButton?.addEventListener("click", async () => {
   if (supabaseClient) await supabaseClient.auth.signOut();
   supabaseUser = null;
   remoteReady = false;
+  state.entries = state.entries.filter((entry) => !isObservation(entry));
   profile.isAdmin = false;
   saveProfile();
   render();
@@ -2197,5 +1961,70 @@ if ("serviceWorker" in navigator) {
 
 render();
 bootSupabase();
-bootWeather();
+drawPlazaGraphic();
 setInterval(renderDailyChallenge, 60000);
+
+function drawPlazaGraphic() {
+  const canvas = document.querySelector("#plazaGraphic");
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  canvas.width = 960;
+  canvas.height = 520;
+  context.scale(2, 2);
+  context.fillStyle = "#214b40";
+  context.fillRect(0, 0, 480, 260);
+  context.strokeStyle = "#577567";
+  context.lineWidth = 1;
+  const fields = [
+    [[-5, 18], [113, 6], [151, 79], [127, 111], [-5, 74]],
+    [[133, -5], [274, -5], [281, 61], [234, 84], [165, 63]],
+    [[294, -4], [484, -4], [484, 61], [401, 73], [320, 48]],
+    [[-5, 97], [109, 134], [85, 181], [-5, 150]],
+    [[129, 137], [167, 86], [229, 112], [211, 169], [171, 196]],
+    [[256, 108], [313, 68], [378, 90], [353, 158], [276, 170]],
+    [[397, 96], [484, 79], [484, 180], [372, 158]],
+    [[-5, 176], [81, 201], [109, 264], [-5, 264]],
+    [[104, 208], [174, 217], [224, 194], [260, 264], [129, 264]],
+    [[249, 190], [350, 178], [330, 232], [285, 261]],
+    [[374, 178], [484, 199], [484, 264], [340, 264]]
+  ];
+  fields.forEach((points, index) => {
+    context.beginPath();
+    context.moveTo(...points[0]);
+    points.slice(1).forEach((point) => context.lineTo(...point));
+    context.closePath();
+    context.fillStyle = ["#2c5849", "#315c4d", "#254f43"][index % 3];
+    context.fill();
+    context.stroke();
+  });
+  context.strokeStyle = "#cbd8c3";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(0, 87);
+  context.bezierCurveTo(92, 116, 154, 112, 230, 176);
+  context.bezierCurveTo(267, 203, 345, 147, 480, 190);
+  context.stroke();
+  context.strokeStyle = "#9cb3a2";
+  context.beginPath();
+  context.moveTo(290, 0);
+  context.bezierCurveTo(279, 84, 406, 48, 365, 164);
+  context.bezierCurveTo(349, 211, 344, 233, 320, 260);
+  context.stroke();
+  context.strokeStyle = context.fillStyle = "#efd584";
+  context.beginPath();
+  context.arc(250, 182, 15, 0, Math.PI * 2);
+  context.stroke();
+  context.beginPath();
+  context.arc(250, 182, 6, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.moveTo(250, 198);
+  context.lineTo(250, 216);
+  context.lineTo(278, 216);
+  context.stroke();
+  const fade = context.createLinearGradient(0, 0, 112, 0);
+  fade.addColorStop(0, "#143c33");
+  fade.addColorStop(1, "#143c3300");
+  context.fillStyle = fade;
+  context.fillRect(0, 0, 112, 260);
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#7fc66f">
+  <meta name="theme-color" content="#143c33">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Gartenbande">
@@ -12,99 +12,76 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650;9..144,800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=plaza1">
+  <link rel="stylesheet" href="style.css?v=dorfplatz2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <button class="avatar-button" data-view-target="profileView" aria-label="Mein Garten oeffnen">
-        <span id="avatarInitials">GB</span>
+      <button class="wordmark" data-view-target="homeView" type="button" aria-label="Gartenbande, zum Dorfplatz">
+        <span class="wordmark-sign" aria-hidden="true"></span>
+        <span><strong>Gartenbande</strong><small>Hemmingen</small></span>
       </button>
-      <div>
-        <p class="microcopy">Dorfplatz Hemmingen</p>
-        <h1>Gartenbande</h1>
+      <div class="plaza-switch">
+        <label for="plazaSelect">Dorfplatz</label>
+        <select id="plazaSelect" aria-label="Dorfplatz wechseln"></select>
       </div>
-      <button class="weather-badge" id="weatherBadge" type="button" aria-label="Aktuelles Wetter" disabled>
-        <span id="weatherIcon">...</span>
-        <strong id="weatherLabel">Wetter</strong>
-      </button>
     </header>
 
     <main>
       <section class="view active" id="homeView" aria-label="Dorfplatz">
-        <section class="home-intro hidden" id="homeIntro">
-          <div class="intro-topline">
-            <p>So funktioniert's</p>
-            <button class="small-action" id="hideIntro" type="button">OK</button>
+        <section class="plaza-hero" aria-labelledby="plaza-title">
+          <div class="plaza-masthead">
+            <p class="microcopy" id="activePlazaName">Hemmingen-Westerfeld</p>
+            <h1 id="plaza-title">Dorfplatz</h1>
+            <p>Was bei uns los ist. Und wo du helfen kannst.</p>
+            <button class="primary-action hero-action" data-open-compose type="button"><span aria-hidden="true">+</span> Beitrag erstellen</button>
           </div>
-          <div class="intro-strip" id="homeIntroStrip"></div>
+          <canvas class="plaza-graphic" id="plazaGraphic" aria-hidden="true"></canvas>
         </section>
-
-        <section class="garden-stage" aria-label="Gartenkarte">
-          <div class="garden-sky">
-            <p>Gartenbande Hemmingen</p>
-            <h2>Der Garten</h2>
-            <span id="weatherLine" class="weather-line">Der Garten wacht langsam auf.</span>
-          </div>
-          <section class="plaza-switch" aria-label="Dorfplatz wechseln">
-            <div>
-              <p>Du besuchst</p>
-              <strong id="activePlazaName">Hemmingen-Westerfeld</strong>
+        <div class="plaza-content">
+          <section class="local-board" aria-labelledby="board-title">
+            <div class="section-heading board-heading"><h2 id="board-title">Bei uns</h2></div>
+            <div class="board-filters" id="boardFilters" aria-label="Beiträge filtern">
+              <button type="button" data-board-filter="all" aria-pressed="true">Alles</button>
+              <button type="button" data-board-filter="info" aria-pressed="false">Hinweise</button>
+              <button type="button" data-board-filter="help" aria-pressed="false">Hilfe</button>
+              <button type="button" data-board-filter="events" aria-pressed="false">Termine</button>
+              <button type="button" data-board-filter="nature" aria-pressed="false">Natur</button>
             </div>
-            <label>
-              Dorfplatz
-              <select id="plazaSelect" aria-label="Dorfplatz besuchen"></select>
-            </label>
+            <div id="miniFeed" class="mini-feed" aria-live="polite"></div>
           </section>
-          <button class="home-avatar-card hidden" id="homeAvatarCard" type="button" aria-label="Pflanzenstand ansehen"></button>
-          <section class="daily-challenge" id="dailyChallengeCard"></section>
-          <section class="alert-strip garden-alert" id="alertStrip"></section>
-          <section class="garden-map" id="moduleTiles"></section>
-          <button class="garden-question" id="quickHelp" type="button">
-            <span>?</span>
-            Wer kann helfen?
-          </button>
+          <aside class="plaza-aside" aria-label="Aktuell im Ortsteil">
+            <section class="resolution-panel hidden" id="resolutionPanel"></section>
+            <section class="garden-teaser">
+              <p class="microcopy">Gartenbande</p>
+              <h2>Im Garten</h2>
+              <p>Naturmomente, Pflanzentausch und die aktuelle Challenge.</p>
+              <button class="small-action" data-view-target="gardenView" type="button">In den Garten</button>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="gardenView" aria-label="Garten">
+        <div class="section-heading"><p>Natur und Garten</p><h2>Im Garten</h2></div>
+        <div class="garden-links">
+          <button class="small-action" data-open-module="moment" type="button">Naturmomente ansehen</button>
+          <button class="small-action" data-open-module="plants" type="button">Pflanzentausch</button>
+          <button class="small-action" data-view-target="albumView" type="button">Gartenbuch</button>
+        </div>
+        <section class="daily-challenge" id="dailyChallengeCard"></section>
+        <section class="challenge-card monthly">
+          <div><p>Challenge des Monats</p><h2 id="monthlyTitle"></h2><span id="monthlyText"></span></div>
+          <button class="small-action" data-create-kind="moment" type="button">Mitmachen</button>
         </section>
       </section>
 
-      <section class="view" id="moreView" aria-label="Mehr">
-        <div class="section-heading">
-          <p>Mehr</p>
-          <h2>Alles Weitere</h2>
-        </div>
-        <section class="intro-strip" id="introStrip"></section>
-        <section class="feed-card">
-          <div class="section-heading compact">
-            <p>Dorffunk</p>
-            <h2>Neu auf dem Brett</h2>
-          </div>
-          <div class="mini-feed" id="miniFeed"></div>
-        </section>
-        <section class="district-card">
-          <div class="section-heading compact">
-            <p>Nachbarschaftskarte</p>
-            <h2>Neues aus deinem Ortsteil</h2>
-          </div>
-          <div class="district-list" id="districtList"></div>
-        </section>
-        <section class="challenge-card monthly">
-          <div>
-            <p>Challenge des Monats</p>
-            <h2 id="monthlyTitle">Sonnenblume</h2>
-            <span id="monthlyText">Eine Challenge, nicht jede Woche.</span>
-          </div>
-          <button class="small-action" data-create-kind="moment" type="button">Mitmachen</button>
-        </section>
+      <section class="view" id="moreView" aria-label="Ortsteile">
+        <div class="section-heading"><p>Hemmingen</p><h2>Unsere Ortsteile</h2></div>
+        <section class="district-card" aria-label="Dorfplätze"><div class="district-list" id="districtList"></div></section>
         <section class="pwa-card">
-          <div>
-            <p>App-Status</p>
-            <strong id="pwaStatus">Offline-Speicher aktiv</strong>
-            <span id="installHint">Auf iPhone: Teilen > Zum Home-Bildschirm.</span>
-          </div>
+          <div><p>App-Status</p><strong id="pwaStatus">Offline-Speicher aktiv</strong><span id="installHint">Auf iPhone: Teilen &gt; Zum Home-Bildschirm.</span></div>
           <button class="small-action hidden" id="installButton" type="button">Installieren</button>
         </section>
       </section>
@@ -114,7 +91,10 @@
           <p id="moduleEyebrow">Bereich</p>
           <h2 id="moduleTitle">Der Moment</h2>
         </div>
-        <button class="primary-action" id="moduleCreate" type="button">Neuen Eintrag erstellen</button>
+        <div class="garden-links">
+          <button class="primary-action" id="moduleCreate" type="button">Neuen Eintrag erstellen</button>
+          <button class="small-action hidden" id="moduleQuickHelp" data-open-help type="button">Hilfe in einem Satz suchen</button>
+        </div>
         <div class="entry-list" id="entryList"></div>
       </section>
 
@@ -146,6 +126,9 @@
           </form>
           <button class="small-action hidden" id="signOutButton" type="button">Abmelden</button>
         </section>
+        <div class="garden-links">
+          <button class="small-action" data-view-target="albumView" type="button">Meine Beiträge</button>
+        </div>
         <section class="avatar-card hidden" id="avatarCard"></section>
         <form class="profile-form hidden" id="profileForm">
           <div class="form-note">
@@ -183,8 +166,13 @@
         <div class="admin-dashboard" id="adminDashboard"></div>
         <div class="admin-panel">
           <h3>Freigaben</h3>
-          <p>Nur Warnungen und Vermisstmeldungen brauchen Freigabe.</p>
+          <p>Prüfe Hinweise auf konkrete Beobachtungen und entferne persönliche Angaben vor der Freigabe.</p>
           <div class="entry-list" id="moderationList"></div>
+        </div>
+        <div class="admin-panel">
+          <h3>Offene Beobachtungen</h3>
+          <p>Ergänze eine sachliche Rückmeldung, sobald ein Vorfall geklärt ist.</p>
+          <div class="entry-list" id="openObservationList"></div>
         </div>
         <div class="admin-panel">
           <h3>Monatschallenge</h3>
@@ -229,20 +217,46 @@
       </section>
     </main>
 
-    <button class="floating-camera hidden" id="quickMoment" type="button" aria-label="Moment teilen">+</button>
-
     <nav class="bottom-nav" aria-label="Hauptnavigation">
-      <button class="nav-item active" data-view="homeView" type="button"><span>DP</span>Dorfplatz</button>
-      <button class="nav-item" data-kind="moment" type="button"><span>MO</span>Moment</button>
-      <button class="nav-item" data-kind="plants" type="button"><span>PT</span>Tausch</button>
-      <button class="nav-item" data-view="moreView" type="button"><span>ME</span>Mehr</button>
-      <button class="nav-item" data-view="profileView" type="button"><span>ICH</span>Ich</button>
+      <button class="nav-item active" data-view="homeView" type="button" aria-current="page">Dorfplatz</button>
+      <button class="nav-item" data-view="moreView" type="button">Ortsteile</button>
+      <button class="nav-item nav-create" data-open-compose type="button"><span aria-hidden="true">+</span> Beitrag</button>
+      <button class="nav-item" data-view="gardenView" type="button">Garten</button>
+      <button class="nav-item" data-view="profileView" type="button">Ich</button>
     </nav>
   </div>
 
-  <dialog class="entry-dialog" id="entryDialog">
+  <dialog class="entry-dialog" id="composeDialog" aria-labelledby="composeTitle">
+    <section class="entry-card">
+      <button class="close-dialog" type="button" data-close-dialog="composeDialog" aria-label="Schließen">×</button>
+      <h2 id="composeTitle">Was möchtest du teilen?</h2>
+      <div class="compose-options">
+        <button type="button" data-create-kind="observation">Außergewöhnliche Beobachtung <small>Ein Vorfall, den du selbst beobachtet hast</small></button>
+        <button type="button" data-create-kind="info">Alltagshinweis oder Vermisstmeldung <small>Zum Beispiel eine defekte Laterne oder ein vermisstes Tier</small></button>
+        <button type="button" data-create-kind="help">Nachbarschaftshilfe <small>Hilfe bekommen oder anbieten</small></button>
+        <button type="button" data-create-kind="events">Termin ankündigen</button>
+        <button type="button" data-create-kind="moment">Naturmoment teilen</button>
+        <button type="button" data-create-kind="plants">Pflanze tauschen</button>
+      </div>
+    </section>
+  </dialog>
+
+  <dialog class="entry-dialog" id="observationDialog" aria-labelledby="observationTitle">
+    <section class="entry-card">
+      <button class="close-dialog" type="button" data-close-dialog="observationDialog" aria-label="Schließen">×</button>
+      <h2 id="observationTitle">Passiert es gerade?</h2>
+      <p class="help-text">Wenn jemand akut bedroht ist oder du gerade eine Straftat beobachtest, ruf die Polizei.</p>
+      <div class="emergency-links">
+        <a class="small-action" href="tel:110">Polizei 110</a>
+        <a class="small-action" href="tel:112">Feuerwehr und Rettung 112</a>
+      </div>
+      <button class="primary-action" data-observation-continue type="button">Vergangene Beobachtung erfassen</button>
+    </section>
+  </dialog>
+
+  <dialog class="entry-dialog" id="entryDialog" aria-labelledby="dialogTitle">
     <form method="dialog" class="entry-card" id="entryForm">
-      <button class="close-dialog" value="cancel" type="button" data-close-dialog="entryDialog" aria-label="Schliessen">x</button>
+      <button class="close-dialog" value="cancel" type="button" data-close-dialog="entryDialog" aria-label="Schließen">×</button>
       <p id="dialogEyebrow">Neuer Eintrag</p>
       <h2 id="dialogTitle">Der Moment</h2>
       <input type="hidden" name="kind" id="entryKind">
@@ -253,13 +267,18 @@
         <span id="photoDropText">Foto aufnehmen oder auswaehlen</span>
       </label>
 
+      <div class="observation-fields hidden" id="observationFields">
+        <p class="help-text">Beschreibe, was passiert ist. Lass Namen, Personenmerkmale, Kennzeichen und Privatadressen weg. Die Moderation prüft deinen Beitrag vor der Veröffentlichung.</p>
+        <label>Wann war das?<input name="observedAt" type="datetime-local" disabled></label>
+        <label>Wo ungefähr?<input name="area" maxlength="80" placeholder="Zum Beispiel am Sportplatz" disabled></label>
+      </div>
       <label>
-        Ein Satz
-        <textarea name="text" maxlength="180" placeholder="Was moechtest du teilen?" required></textarea>
+        <span id="entryTextLabel">Ein Satz</span>
+        <textarea name="text" maxlength="180" placeholder="Was möchtest du teilen?" required></textarea>
       </label>
 
       <div class="form-grid">
-        <label>
+        <label id="entryTypeLabel">
           Typ
           <select name="type" id="entryType"></select>
         </label>
@@ -280,13 +299,14 @@
         <span>Auch im Tauschbeet zeigen</span>
       </label>
 
-      <button class="primary-action" value="default" type="submit">Auf den Dorfplatz setzen</button>
+      <p class="form-error hidden" id="entryError" role="status"></p>
+      <button class="primary-action" value="default" id="entrySubmit" type="submit">Auf den Dorfplatz setzen</button>
     </form>
   </dialog>
 
   <dialog class="entry-dialog" id="helpDialog">
     <form method="dialog" class="entry-card" id="helpForm">
-      <button class="close-dialog" value="cancel" type="button" data-close-dialog="helpDialog" aria-label="Schliessen">x</button>
+      <button class="close-dialog" value="cancel" type="button" data-close-dialog="helpDialog" aria-label="Schließen">×</button>
       <p>Wer kann helfen?</p>
       <h2>Ein Satz reicht</h2>
       <label>
@@ -309,6 +329,6 @@
     </div>
   </template>
 
-  <script src="app.js?v=plaza1"></script>
+  <script src="app.js?v=dorfplatz2"></script>
 </body>
 </html>

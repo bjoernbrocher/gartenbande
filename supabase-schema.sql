@@ -1,3 +1,5 @@
+begin;
+
 create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
@@ -25,6 +27,27 @@ create table if not exists public.entries (
   user_id uuid not null references auth.users(id) on delete cascade,
   user_name text not null default 'Nachbar',
   created_at timestamptz not null default now()
+);
+
+-- Additive migration for the existing Gartenbande database.
+alter table public.entries
+  add column if not exists observed_at timestamptz,
+  add column if not exists area text,
+  add column if not exists resolution text,
+  add column if not exists resolved_at timestamptz;
+
+alter table public.entries drop constraint if exists entries_observation_fields;
+alter table public.entries add constraint entries_observation_fields check (
+  case when kind = 'info' and type = 'Außergewöhnliche Beobachtung' then
+    observed_at is not null
+    and area is not null and char_length(btrim(area)) between 1 and 80
+    and char_length(btrim(text)) between 1 and 450
+    and contact = '' and image_data = ''
+    and ((resolution is null and resolved_at is null)
+      or (approved and resolution is not null and resolved_at is not null
+        and char_length(btrim(resolution)) between 1 and 450))
+  else observed_at is null and area is null and resolution is null and resolved_at is null
+  end
 );
 
 create table if not exists public.entry_reactions (
@@ -122,7 +145,7 @@ drop policy if exists "profiles_insert_own" on public.profiles;
 create policy "profiles_insert_own"
 on public.profiles for insert
 to authenticated
-with check (id = auth.uid());
+with check (id = auth.uid() and not is_admin and status = 'aktiv');
 
 drop policy if exists "profiles_update_own_or_admin" on public.profiles;
 create policy "profiles_update_own_or_admin"
@@ -135,26 +158,62 @@ drop policy if exists "entries_select_visible" on public.entries;
 create policy "entries_select_visible"
 on public.entries for select
 to authenticated
-using (approved or user_id = auth.uid() or public.is_admin());
+using (
+  user_id = auth.uid() or public.is_admin()
+  or (approved and not (kind = 'info' and type = 'Außergewöhnliche Beobachtung'))
+);
 
 drop policy if exists "entries_insert_own" on public.entries;
 create policy "entries_insert_own"
 on public.entries for insert
 to authenticated
-with check (user_id = auth.uid());
+with check (
+  user_id = auth.uid()
+  and (kind <> 'info' or not approved)
+  and (
+    not (kind = 'info' and type = 'Außergewöhnliche Beobachtung')
+    or (observed_at <= now() and exists (
+      select 1 from public.profiles
+      where profiles.id = auth.uid() and profiles.status = 'aktiv' and profiles.rules_accepted
+    ))
+  )
+);
 
 drop policy if exists "entries_update_own_or_admin" on public.entries;
 create policy "entries_update_own_or_admin"
 on public.entries for update
 to authenticated
-using (user_id = auth.uid() or public.is_admin())
-with check (user_id = auth.uid() or public.is_admin());
+using ((user_id = auth.uid() and kind <> 'info') or public.is_admin())
+with check ((user_id = auth.uid() and kind <> 'info') or public.is_admin());
 
 drop policy if exists "entries_delete_own_or_admin" on public.entries;
 create policy "entries_delete_own_or_admin"
 on public.entries for delete
 to authenticated
 using (user_id = auth.uid() or public.is_admin());
+
+-- Members see the moderated message without the submitting account.
+create or replace function public.dorfplatz_observations()
+returns table (
+  id uuid, kind text, type text, text text, district text,
+  approved boolean, created_at timestamptz, observed_at timestamptz,
+  area text, resolution text, resolved_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.id, e.kind, e.type, e.text, e.district,
+         e.approved, e.created_at, e.observed_at, e.area, e.resolution, e.resolved_at
+  from public.entries e
+  where e.kind = 'info' and e.type = 'Außergewöhnliche Beobachtung' and e.approved
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.status = 'aktiv')
+  order by coalesce(e.resolved_at, e.created_at) desc;
+$$;
+
+revoke all on function public.dorfplatz_observations() from public, anon;
+grant execute on function public.dorfplatz_observations() to authenticated;
 
 drop policy if exists "entry_reactions_select_authenticated" on public.entry_reactions;
 create policy "entry_reactions_select_authenticated"
@@ -164,6 +223,7 @@ using (
   exists (
     select 1 from public.entries
     where entries.id = entry_reactions.entry_id
+    and not (entries.kind = 'info' and entries.type = 'Außergewöhnliche Beobachtung')
     and (entries.approved or entries.user_id = auth.uid() or public.is_admin())
   )
 );
@@ -177,6 +237,7 @@ with check (
   and exists (
     select 1 from public.entries
     where entries.id = entry_reactions.entry_id
+    and not (entries.kind = 'info' and entries.type = 'Außergewöhnliche Beobachtung')
     and (entries.approved or entries.user_id = auth.uid() or public.is_admin())
   )
 );
@@ -195,6 +256,7 @@ using (
   exists (
     select 1 from public.entries
     where entries.id = entry_comments.entry_id
+    and not (entries.kind = 'info' and entries.type = 'Außergewöhnliche Beobachtung')
     and (entries.approved or entries.user_id = auth.uid() or public.is_admin())
   )
 );
@@ -208,6 +270,7 @@ with check (
   and exists (
     select 1 from public.entries
     where entries.id = entry_comments.entry_id
+    and not (entries.kind = 'info' and entries.type = 'Außergewöhnliche Beobachtung')
     and (entries.approved or entries.user_id = auth.uid() or public.is_admin())
   )
 );
@@ -258,3 +321,5 @@ create index if not exists village_plazas_name_idx on public.village_plazas (nam
 
 -- Nach der ersten Anmeldung kannst du dich so zum Admin machen:
 -- update public.profiles set is_admin = true where email = 'deine-mail@example.de';
+
+commit;

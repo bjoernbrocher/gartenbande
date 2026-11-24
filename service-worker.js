@@ -1,22 +1,14 @@
-const CACHE_NAME = "gartenbande-pwa-v28";
+const CACHE_NAME = "gartenbande-pwa-v29";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=plaza1",
-  "./app.js?v=plaza1",
+  "./style.css?v=dorfplatz2",
+  "./app.js?v=dorfplatz2",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./place-icons/aushang-tor.jpg",
-  "./place-icons/helferbank.jpg",
-  "./place-icons/tauschbeet.jpg",
-  "./place-icons/blumenbeet.jpg",
-  "./place-icons/geraeteschuppen.jpg",
-  "./place-icons/pergola.jpg",
-  "./place-icons/vogelhaus.jpg",
-  "./place-icons/gartenbuch.jpg"
+  "./icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
